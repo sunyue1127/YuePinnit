@@ -37,8 +37,8 @@ class PinNotificationHelper(private val context: Context) {
     ) {
         ensureChannel()
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_pin_small) // 纯白透明底图钉，修复状态栏颜色异常
-            .setColor(0xFFD95333.toInt())           // Pinnit 暖橘强调色
+            .setSmallIcon(R.drawable.ic_pin_small)
+            .setColor(0xFFE35A3D.toInt())
             .setContentTitle(title)
             .setContentText(content)
             .setStyle(NotificationCompat.BigTextStyle().bigText(content))
@@ -63,21 +63,7 @@ class PinNotificationHelper(private val context: Context) {
         )
         builder.addAction(0, "取消钉选", unpinPendingIntent)
 
-        // 2. Snooze 30m
-        val snoozePendingIntent = PendingIntent.getBroadcast(
-            context,
-            id + 10000,
-            Intent(context, UnpinActionReceiver::class.java).apply {
-                action = UnpinActionReceiver.ACTION_SNOOZE
-                putExtra(UnpinActionReceiver.EXTRA_NOTIFICATION_ID, id)
-                putExtra(UnpinActionReceiver.EXTRA_TITLE, title)
-                putExtra(UnpinActionReceiver.EXTRA_CONTENT, content)
-            },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        builder.addAction(0, "Snooze 30m", snoozePendingIntent)
-
-        // 3. 删除
+        // 2. 删除
         val deletePendingIntent = PendingIntent.getBroadcast(
             context,
             id + 30000,
@@ -115,3 +101,4 @@ class PinNotificationHelper(private val context: Context) {
         }
     }
 }
+
