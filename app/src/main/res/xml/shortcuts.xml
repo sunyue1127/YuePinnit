@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_pin"
+        android:enabled="true"
+        android:icon="@drawable/ic_pin_small"
+        android:shortcutShortLabel="@string/shortcut_new_pin"
+        android:shortcutLongLabel="@string/shortcut_new_pin">
+        <intent
+            android:action="com.sunyue.pinnit.ACTION_NEW_PIN"
+            android:targetPackage="com.sunyue.pinnit"
+            android:targetClass="com.sunyue.pinnit.MainActivity" />
+    </shortcut>
+</shortcuts>
