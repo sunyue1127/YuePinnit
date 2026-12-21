@@ -1,27 +1,261 @@
 package com.sunyue.pinnit
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Rule
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import com.sunyue.pinnit.data.AppDatabase
+import com.sunyue.pinnit.data.PinRuleEntity
+import com.sunyue.pinnit.data.PinnedNotificationEntity
+import com.sunyue.pinnit.system.PinNotificationHelper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(text = "玥の通知钉 已就绪！")
-                    }
-                }
+            val darkTheme = isSystemInDarkTheme()
+            MaterialTheme(
+                colorScheme = if (darkTheme) darkColorScheme() else lightColorScheme()
+            ) {
+                YuePinnitApp()
             }
         }
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun YuePinnitApp() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val db = remember { AppDatabase.getInstance(context) }
+    val helper = remember { PinNotificationHelper(context) }
+
+    val notifications by db.pinnedNotificationDao().observeAll().collectAsState(initial = emptyList())
+    val rules by db.pinRuleDao().observeAll().collectAsState(initial = emptyList())
+
+    var selectedTab by remember { mutableIntStateOf(0) }
+    var showAddNoteDialog by remember { mutableStateOf(false) }
+    var showAddRuleDialog by remember { mutableStateOf(false) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = when (selectedTab) {
+                            0 -> "玥の通知钉"
+                            1 -> "关键字规则"
+                            else -> "权限与设置"
+                        },
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            )
+        },
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    icon = { Icon(Icons.Default.PushPin, contentDescription = null) },
+                    label = { Text("通知钉") }
+                )
+                NavigationBarItem(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    icon = { Icon(Icons.Default.Rule, contentDescription = null) },
+                    label = { Text("规则") }
+                )
+                NavigationBarItem(
+                    selected = selectedTab == 2,
+                    onClick = { selectedTab = 2 },
+                    icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                    label = { Text("设置") }
+                )
+            }
+        },
+        floatingActionButton = {
+            when (selectedTab) {
+                0 -> FloatingActionButton(onClick = { showAddNoteDialog = true }) {
+                    Icon(Icons.Default.Add, contentDescription = "新建便签")
+                }
+                1 -> FloatingActionButton(onClick = { showAddRuleDialog = true }) {
+                    Icon(Icons.Default.Add, contentDescription = "添加规则")
+                }
+            }
+        }
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            when (selectedTab) {
+                0 -> NotificationsTab(
+                    items = notifications,
+                    onTogglePin = { item ->
+                        scope.launch(Dispatchers.IO) {
+                            val newState = !item.isPinned
+                            db.pinnedNotificationDao().updatePinned(item.id, newState)
+                            if (newState) {
+                                helper.pinNote(item.id, item.title, item.content, ongoing = true)
+                            } else {
+                                helper.unpinNote(item.id)
+                            }
+                        }
+                    },
+                    onDelete = { item ->
+                        scope.launch(Dispatchers.IO) {
+                            helper.unpinNote(item.id)
+                            db.pinnedNotificationDao().delete(item)
+                        }
+                    }
+                )
+                1 -> RulesTab(
+                    rules = rules,
+                    onToggleRule = { rule ->
+                        scope.launch(Dispatchers.IO) {
+                            db.pinRuleDao().update(rule.copy(isEnabled = !rule.isEnabled))
+                        }
+                    },
+                    onDeleteRule = { rule ->
+                        scope.launch(Dispatchers.IO) {
+                            db.pinRuleDao().delete(rule)
+                        }
+                    }
+                )
+                2 -> SettingsTab()
+            }
+        }
+    }
+
+    if (showAddNoteDialog) {
+        AddNoteDialog(
+            onDismiss = { showAddNoteDialog = false },
+            onConfirm = { title, content ->
+                showAddNoteDialog = false
+                scope.launch(Dispatchers.IO) {
+                    val record = PinnedNotificationEntity(
+                        sourcePackage = context.packageName,
+                        title = title.ifBlank { "便签" },
+                        content = content,
+                        matchedKeyword = "手动",
+                        isPinned = true
+                    )
+                    val id = db.pinnedNotificationDao().insert(record).toInt()
+                    helper.pinNote(id, record.title, record.content, ongoing = true)
+                }
+            }
+        )
+    }
+
+    if (showAddRuleDialog) {
+        AddRuleDialog(
+            onDismiss = { showAddRuleDialog = false },
+            onConfirm = { keyword, pkg, isRegex ->
+                showAddRuleDialog = false
+                scope.launch(Dispatchers.IO) {
+                    db.pinRuleDao().insert(
+                        PinRuleEntity(
+                            keyword = keyword.trim(),
+                            targetPackage = pkg.trim().ifBlank { null },
+                            isEnabled = true,
+                            isRegex = isRegex
+                        )
+                    )
+                }
+            }
+        )
+    }
+}
+
+@Composable
+fun NotificationsTab(
+    items: List<PinnedNotificationEntity>,
+    onTogglePin: (PinnedNotificationEntity) -> Unit,
+    onDelete: (PinnedNotificationEntity) -> Unit
+) {
+    val pinned = items.filter { it.isPinned }
+    val history = items.filter { !it.isPinned }
+
+    if (items.isEmpty()) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(
+                text = "暂无记录\n点右下角 + 手动钉一条便签，或先去添加关键字规则",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        return
+    }
+
+    LazyColumn(
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        if (pinned.isNotEmpty()) {
+            item {
+                Text(
+                    text = "已固定 (${pinned.size})",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            items(pinned, key = { it.id }) { item ->
+                NotificationCard(item, onTogglePin, onDelete)
+            }
+        }
+        if (history.isNotEmpty()) {
+            item {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "历史记录 (${history.size})",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            items(history, key = { it.id }) { item ->
+                NotificationCard(item, onTogglePin, onDelete)
+            }
+        }
+    }
+}
+
+@Composable
+fun NotificationCard(
+    item: PinnedNotificationEntity,
+    onTogglePin: (
