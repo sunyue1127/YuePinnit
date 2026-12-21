@@ -1,86 +1,27 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- 柔和投影 -->
+    <!-- 扁平细针脚 -->
     <path
-        android:fillColor="#22A84A2F"
-        android:pathData="M43,66 C43,63.5 65,63.5 65,66 C65,68.5 57.5,70 54,70 C50.5,70 43,68.5 43,66 Z" />
+        android:fillColor="#E35A3D"
+        android:pathData="M52,61 L56,61 L55,80 C54.8,81.4 53.2,81.4 53,80 Z" />
 
-    <!-- 圆润金属针脚（带明暗渐变） -->
-    <path android:pathData="M51.5,63 L56.5,63 L55.4,81 C55.2,82.6 52.8,82.6 52.6,81 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="linear"
-                android:startX="51.5"
-                android:startY="63"
-                android:endX="56.5"
-                android:endY="63">
-                <item android:offset="0" android:color="#FFB8C2CC" />
-                <item android:offset="0.45" android:color="#FFE8EDF2" />
-                <item android:offset="1" android:color="#FF8C98A4" />
-            </gradient>
-        </aapt:attr>
-    </path>
-
-    <!-- 圆滑图钉底座（宽圆盘） -->
-    <path android:pathData="M34,58 C34,52 41,49 44,47 L64,47 C67,49 74,52 74,58 C74,62.5 69.5,64.5 64,64.5 L44,64.5 C38.5,64.5 34,62.5 34,58 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="linear"
-                android:startX="34"
-                android:startY="47"
-                android:endX="74"
-                android:endY="64.5">
-                <item android:offset="0" android:color="#FFFF7E5F" />
-                <item android:offset="0.55" android:color="#FFEB573B" />
-                <item android:offset="1" android:color="#FFC93A22" />
-            </gradient>
-        </aapt:attr>
-    </path>
-
-    <!-- 钉身过渡（柔和收腰） -->
-    <path android:pathData="M42,36 L66,36 L64,49 L44,49 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="linear"
-                android:startX="42"
-                android:startY="36"
-                android:endX="66"
-                android:endY="36">
-                <item android:offset="0" android:color="#FFFF6F4E" />
-                <item android:offset="0.4" android:color="#FFFF9473" />
-                <item android:offset="1" android:color="#FFD13F26" />
-            </gradient>
-        </aapt:attr>
-    </path>
-
-    <!-- 顶部圆润钉帽 -->
-    <path android:pathData="M37,32 C37,26.5 41.5,24 46,24 L62,24 C66.5,24 71,26.5 71,32 C71,36.5 67.5,38.5 63,38.5 L45,38.5 C40.5,38.5 37,36.5 37,32 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="linear"
-                android:startX="37"
-                android:startY="24"
-                android:endX="71"
-                android:endY="38.5">
-                <item android:offset="0" android:color="#FFFF9A76" />
-                <item android:offset="0.5" android:color="#FFF05A3C" />
-                <item android:offset="1" android:color="#FFCC3920" />
-            </gradient>
-        </aapt:attr>
-    </path>
-
-    <!-- 顶部高光弧线 -->
+    <!-- 扁平底部圆盘 -->
     <path
-        android:fillColor="#44FFFFFF"
-        android:pathData="M42,29.5 C42,27.6 44,26.5 47,26.5 L57,26.5 C59.2,26.5 60,28.8 57.5,29.3 L46.5,30.5 C43.8,30.8 42,30.8 42,29.5 Z" />
+        android:fillColor="#D84B2E"
+        android:pathData="M35,58 C35,53.2 40.5,50 44.5,48.5 L63.5,48.5 C67.5,50 73,53.2 73,58 C73,61.6 69.5,63.5 64.5,63.5 L43.5,63.5 C38.5,63.5 35,61.6 35,58 Z" />
 
-    <!-- 底座左侧高光点 -->
+    <!-- 扁平收腰钉身 -->
     <path
-        android:fillColor="#38FFFFFF"
-        android:pathData="M38.5,56.8 C38.5,54.2 41,52.5 44.5,52 L48.5,52 C50.2,52 50.5,54 48.8,54.6 L44.2,56.2 C41.5,57.2 38.5,58.2 38.5,56.8 Z" />
+        android:fillColor="#E35A3D"
+        android:pathData="M43,36 L65,36 L63.5,49.5 L44.5,49.5 Z" />
+
+    <!-- 扁平圆润钉帽 -->
+    <path
+        android:fillColor="#EA6346"
+        android:pathData="M38,31.5 C38,27.2 41.8,25 46,25 L62,25 C66.2,25 70,27.2 70,31.5 C70,35.6 66.8,37.5 62.5,37.5 L45.5,37.5 C41.2,37.5 38,35.6 38,31.5 Z" />
 </vector>
+
