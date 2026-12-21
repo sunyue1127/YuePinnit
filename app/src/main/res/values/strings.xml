@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">玥の通知钉</string>
+    <string name="shortcut_new_pin">新建通知</string>
+    <string name="process_text_pin">固定到通知栏</string>
 </resources>
